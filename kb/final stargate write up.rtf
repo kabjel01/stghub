@@ -1,0 +1,189 @@
+{\rtf1\fbidis\ansi\ansicpg1252\deff0\nouicompat\deflang1033{\fonttbl{\f0\fnil\fcharset0 Cambria;}{\f1\fnil Cambria;}{\f2\fnil\fcharset0 Calibri;}{\f3\fnil\fcharset1 Cambria Math;}{\f4\fnil\fcharset1 Segoe UI Emoji;}{\f5\fnil Cambria Math;}{\f6\fnil\fcharset2 Symbol;}}
+{\colortbl ;\red255\green0\blue0;}
+{\*\generator Riched20 10.0.19041}{\*\mmathPr\mmathFont3\mwrapIndent1440 }\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\b\f0\fs22\lang9 STARGATE FINANCE HUB \f1\emdash  \f0 TECHNICAL SPECIFICATION FOR DEVELOPERS\par
+1. PROJECT OVERVIEW\par
+\b0 A comprehensive investment platform with ROI, referral system, user and  grant acount  management by admin and STG token rewards.\lang1033  ADMIN PANEL to perfrom activities. roi and stg reward are automatic but deposit and withdrawal are manual activation by admin but seems automatic to users.\par
+\par
+
+\pard\keep\keepn\sb200\sl276\slmult1\ul\b\f2\fs28\lang9 Core Backend Business Rules (Summary)\par
+
+\pard\sa200\sl276\slmult1\par
+\ulnone\b0\f0\fs22 1.  ROI: 1% daily (Monday\f1\endash\f0 Friday), 5% direct referral form referral deposit, refferal bonus is base on first level refferal bonus No ROI on weekends.  ROI accrues per deposit batch; Both refferal and daily ROI(1% daily) count toward the total  earning earning hub for capped rules, cap rule is each deposit batch stop when total earning hub is equal to 3 * deposit batch.\par
+2. Total Earning Hub tracks all lifetime ROI and referral credits (but excludes referral credits that occur after a user hits their 3\'d7 cap\f1\emdash\f0 those future referral credits are NOT added into Total Earning hub).\line Leaders are also users. but Leader are just users granted fund by the admin while users deposit there own personal fund. \par
+3. Admin should be able to assess each users dashboard and be able to modify all users information and everything about users . disable transfer button on roi and referral hub to hub wallet. i.e Admin should be able to perform crud analysis on users when serached by useranme or ID. disable transfer button on roi and referral hub, have access to user dashboard, delete users account, and modify all users dashboard.\par
+4. Admin should be able to grant users account fund , any users granted account will be indicated on the Admin Dashboard as a Leader. users and leaders are both users, users use his or her fund but leaders are grant fund by the admin. Admin should be able to search users by username on the admin dashboard and modify the users information and all hubs.\par
+ \cf1 5. Leader rules: admin grants create leader accounts. Leader deposits and grant amounts earn ROI immediately but transfer button on  ROI and referral hubs credits for leaders are disable manually by admin until able by admin when condition given by admin is met.\line - Leader unlock triggers:\line   1) Leader's direct referral earnings reach 2\'d7 grant OR\line   2) Leader's Total Earning Hub reaches 3\'d7 Personal Hub (auto-unlock).\line - After unlock, locked ROI and referral credits become transferable; leaders appear in the team tree and their deposits count toward team hub.\line - Minimum deposit to restart ROI after 3\'d7 cap: $100.\line - Referral bonuses continue after cap but do not count towards Total Earning Hub; they are withdrawable (Option A).\par
+\cf0\line 6. STG token weekly rewards are paid every Monday at 09:00 UTC, based on Personal Hub  and Team Hub snapshot. STG payments stop when there are no active deposit batches that is when Total earning hub is equal  3\'d7 deposit batch and no active batches  and resume after a new deposit is made.\par
+\par
+\par
+ \b CORE BUSINESS LOGIC\par
+\lang1033 1 \lang9  User Types\b0\par
+Regular User: Deposits own funds\lang1033 , \lang9 Leader\lang1033  \lang9 Receives grant from admin. Special restrictions apply for grant acct by admin.\lang1033  Both deposit and grant credited inside personal hub because both leaders  and regular users are both users and the fund in the personal hub must attracts ROI (1%).\par
+
+\pard\keep\keepn\sb200\sl276\slmult1\b\lang9 Core Backend Business Rules (Summary)\par
+
+\pard\sa200\sl276\slmult1\b0 - ROI: 1% daily (Monday\f1\endash\f0 Friday). No ROI on weekends. (9:45 UTC), \par
+- 5% direct referral form referral deposit, refferal bonus is base on first level refferal bonus.\line - ROI accrues per deposit batch; each batch capped at 3\'d7 its deposit.\line - Total Earning Hub tracks all lifetime ROI and referral credits (but excludes referral credits that occur after a user hits their 3\'d7 cap\f1\emdash\f0 those future referral credits are NOT added into Total Earning).\par
+\line - Leader's account rules: admin grants TO ANY USER create leader accounts which is only vsible to admin.  Leader deposits or grant amounts earn ROI immediately but ROI and referral credits for leaders are locked not be able to transfer from ROI HUB AND REFEERAL HUB to hub wallet until unlock.(i.e \line - Leader unlock RULE triggers:\line   1) Leader's direct referral hub reach 2\'d7 grant OR\line   2) Leader's Total Earning Hub reaches 3\'d7 Personal Hub (auto-unlock).\line - After unlock,  ROI and REFERRAL credits become transferable; leaders appear in the team tree and their personal deposits count toward team hub.(GRANT from admin are excluded from attracting referral bonus to sponsor or referee)\par
+LEADERS ACCOUNT ARE USERS ACCOUNT GRANTED FUND TO START THE BUSINESS\par
+LEADERS ARE NOT ADMIN. LEADER ARE ALSO USERS.\par
+ADMIN CAN PERFORM  CRUDE ANYSIS FROM THE BACKEND, INCLUDING GRANTING FUND TO USER TO BECOME LEADERS ACCOUNT WHICH IS ONLY VISIBLE TO ADMIN.\par
+\b leaders illustration.\b0\par
+User A: Normal user, deposits $500 \f3\u8594?\f1  \f0 earns ROI on $500. User B: Leader, receives $500 grant \f3\u8594?\f1  \f0 earns ROI on $500, but grant generates no referral bonus for A and doesn\f1\rquote\f0 t count toward unlock.User C: Leader, receives $300 grant \f3\u8594?\f1  \f0 earns ROI on $300.\par
+Sponsor Chain: A \f3\u8594?\f1  \f0 B \f3\u8594?\f1  \f0 C.\par
+Unlocking B: B unlocks only when referrals (e.g., C) deposit real funds, and B\f1\rquote\f0 s direct referral earnings from those deposits meet the 2\'d7 deposit rule.\lang9\line - STG token weekly rewards are paid every Monday at 09:00 UTC, based on Personal Hub + Team Hub snapshot. STG payments stop at 3\'d7 cap and resume after restart.\line - make deposit to restart ROI after 3\'d7 cap, \line - Referral bonuses continue after cap but do not count towards Total Earning Hub; they are withdrawable (Option A).\lang1033\par
+\b   Leader Unlock Rules\b0\par
+Leader unlocks when EITHER:\par
+Direct Referral Earnings \f3\u8805?\f1  \f0 2 \'d7 Grant Amount\par
+OR\par
+Total Earning Hub \f3\u8805?\f1  \f0 3 \'d7 Personal Hub (auto-unlock)\lang9\par
+\b\lang1033 After leader unlock:\par
+\b0 Non transferable  ROI/referral in ROI AND REFERRAL HUB balances become transferable to hub wallet.\par
+Leader appears in Team Tree\par
+Functions as normal user\par
+\b\lang9\par
+2.Grant Rules (CRITICAL)\par
+\b0 Grant receives ROI \f3\u8594?\f1  \f0 Yes (1% daily)\par
+Grant generates referral bonus \f3\u8594?\f1  \f0 No (never)\par
+Grant counts in Team Hub \f3\u8594?\f1  \f0 No (permanently excluded)\par
+Grant counts for unlock conditions \f3\u8594?\f1  \f0 No\par
+Grant appears in Personal Hub \f3\u8594?\f1  \f0 Yes (for ROI calculation only)\par
+\par
+\b FRONT END CORE LOGIC.\par
+ADMIN CORE LOGIC.\par
+\b0\par
+\b 3. ROI System, roi bonuses credit in ROI hub and transfferable to hub wallet.\b0\par
+Rate: 1% daily (1% of each deposit batch in Personal hub)\par
+Schedule: Weekdays only (Mon-Fri @ 9:45 UTC)\par
+Cap: 3\'d7 deposit amount per batch\par
+stop roi rule when Global Cap: Total Earning Hub \f3\u8804?\f1  \f0 3\'d7 Personal Hub\par
+\b\par
+5.  Referral System, bonuse CREDIT inside referral hub \lang1033 and transfferable to hub wallet.\par
+\b0 Rate: 5% of referred user's deposit(refferal bonus)\par
+Normal User Referral \f3\u8594?\f1  \f0 Sponsor gets 5%\par
+Leader Referral \f3\u8594?\f1  \f0 No commission (grant excluded)\par
+Leader as Sponsor \f3\u8594?\f1  \f0 Can earn commissions from normal referrals (locked until unlock), will not be able to transfer it from rfeeral hub to hub wallet, transfer from roi and referral hub locked.\par
+
+\pard\keep\keepn\sb200\sl276\slmult1\b\fs32\lang9 Referral Logic\par
+
+\pard\sa200\sl276\slmult1\b0\fs22 - Referral commissions are 5% of the deposited amount of the referred normal user.\par
+\b referral logic condition, critical consider .\line\b0 - Core rule: referral commission eligibility depends ONLY on the type of the REFERRED account.\line   * If referred is a NORMAL USER \f3\u8594?\f1  \f0 pay 5% to sponsor.\line   * If referred is a LEADER (admin grant) \f3\u8594?\f1  \f0 NO referral commission is paid (ever).\line - Leader-specific rules:\line   * Leaders CAN earn referral commissions, but only when they refer NORMAL USERS.\par
+-sponsor must automatic see the refferal and count the number of refferal in the the referral history. i.e if a refer b, a must see b and count. this must be continuous for all referrals.\par
+\b\par
+6. Total Earning Hub,  Rules( for tracking purpose on the dashboard)\par
+\b0 Includes: ROI + eligible referral credits\par
+Excludes: Referral credits earned after reaching 3\'d7 cap\par
+Purpose: Tracks progress toward global cap\b\par
+7.  STG Token Rewards\par
+\b0 Here\f1\rquote\f0 s a summary of the STG payout schedule:\par
+Weekly on **Monday at 09:00 UTC\par
+Based on a snapshot of your Personal Hub + Team Hub at payout time \par
+- Paid once per week  according to your rank at snapshot time  \par
+- Rank upgrades during the week only apply the following Monday (no mid-week reward changes)\par
+\f4\u9208?\u-497?\f1  \f0 Pauses when:\par
+`Total Earning Hub \f3\u8805?\f1  \f0 3 \'d7 Personal Hub`  \par
+\f3\u8594?\f1  \f0 No STG rewards until you make a new deposit\par
+\f5\u9654?\f1  \f0 Resumes when:\par
+You make **any new deposit** \f1\emdash  \f0 rewards continue until the new deposit also hits the same cap rul\i\lang1033 e\i0\par
+Rewards are weekly, snapshot-based, and pause once your total earnings reach 3\'d7 your Personal Hub \f1\emdash  \f0 a new deposit resets eligibility.\b\par
+WEEKLY STG REWARD.\par
+\b0  STG ranks & weekly rewards (exact, include Cultivator)\par
+Ranks are achieved when user\f1\rquote\f0 s Personal hub and Team hub are achieved.\par
+Ranks (ascending):\par
+\f1\bullet\f0\tab Cultivator \f1\emdash  \f0 default for new users; no STG until Personal Hub activated (0 STG)\par
+\f1\bullet\f0\tab Node Farmer \f1\emdash  \f0 PH \f3\u8805?\f1  \f0 $300 & TH \f3\u8805?\f1  \f0 $2,000 \f3\u8594?\f1  \f0 10 STG weekly\par
+\f5\bullet\f0\tab Yield Farmer \f5\emdash\f1  \f0 PH \f3\u8805?\f1  \f0 $650 & TH \f3\u8805?\f1  \f0 $15,000 \f3\u8594?\f1  \f0 150 STG weekly\par
+\f5\bullet\f0\tab Vanguard Farmer \f5\emdash\f1  \f0 PH \f3\u8805?\f1  \f0 $1,800 & TH \f3\u8805?\f1  \f0 $50,000 \f3\u8594?\f1  \f0 250 STG weekly\par
+\f5\bullet\f0\tab Pro Vanguard \f5\emdash\f1  \f0 PH \f3\u8805?\f1  \f0 $3,000 & TH \f3\u8805?\f1  \f0 $100,000 \f3\u8594?\f1  \f0 360 STG weekly\par
+\f5\bullet\f0\tab Governance \f5\emdash\f1  \f0 PH \f3\u8805?\f1  \f0 $5,500 & TH \f3\u8805?\f1  \f0 $150,000 \f3\u8594?\f1  \f0 720 STG weekly\par
+\f5\bullet\f0\tab Celestial \f5\emdash\f1  \f0 PH \f3\u8805?\f1  \f0 $7,000 & TH \f3\u8805?\f1  \f0 $400,000 \f3\u8594?\f1  \f0 1,425 STG weekly\par
+\f5\bullet\f0\tab Genesis \f5\emdash\f1  \f0 PH \f3\u8805?\f1  \f0 $18,000 & TH \f3\u8805?\f1  \f0 $1,000,000 \f3\u8594?\f1  \f0 2,500 STG weekly\par
+\f5\bullet\f0\tab Legendary \f5\emdash\f1  \f0 PH \f3\u8805?\f1  \f0 $30,000 & TH \f3\u8805?\f1  \f0 $2,500,000 \f3\u8594?\f1  \f0 4,000 STG weekly\par
+\par
+\lang1033 ========================================================================\par
+\b\fs36\par
+User interface\b0\fs22\par
+
+\pard\keep\keepn\sb200\sl276\slmult1\b\fs26\lang9  Frontend: Pages, Flow & UX Requirements\par
+\par
+
+\pard\sa200\sl276\slmult1\b0\fs22 This section describes the frontend pages and component-level UX behavior. Use the previously provided frontend design assets and integrate them into the final UI. Navigation must be dynamic across the site (SPA-style behavior supported).\par
+
+\pard\sb100\sa100\sl240\slmult1\b\fs27 Public pages (Home page)\par
+
+\pard{\pntext\f6\'B7\tab}{\*\pn\pnlvlblt\pnf6\pnindent360{\pntxtb\'B7}}\fi-360\li720\sb100\sa100\sl240\slmult1\tx720\b0\fs24 Home (hero with Stargate static video; CTA \f1\ldblquote\f0 JOIN THE ECOSYSTEM \f1\emdash  \f0 JOIN HUB\f1\rdblquote\f0 )\par
+{\pntext\f6\'B7\tab}About us\par
+{\pntext\f6\'B7\tab}Services (investment details, ROI model, referral program, STG ranks)\par
+{\pntext\f6\'B7\tab}Hubs (five hub cards with explanations)\par
+{\pntext\f6\'B7\tab}Contact (contact form, Discord: StargateFinanceHub, support email)\par
+{\pntext\f6\'B7\tab}Login / Register (form + Google sign-in option)\par
+
+\pard\sa200\sl276\slmult1\fs22\par
+\par
+
+\pard\keep\keepn\sb200\sl276\slmult1\b  \fs28 Public Pages\par
+The below are public navbars shown on public page.\par
+
+\pard\sb100\sa100\sl360\slmult1\fs22 Home:\line\b0 - Full-screen hero with Stargate static video background and overlay caption "JOIN THE ECOSYSTEM \f1\emdash  \f0 GET STARTED".\line - CTA buttons: "JOIN HUB" (goes to Register), "Learn More" (scroll to Services).\line - Quick summary tiles: Personal Hub, ROI, Referral Program, STG Ranks.\line - Footer: links to About, Services, Hubs, Contact, Login, Contact, live chat\par
+========================================================================\par
+\b About Us:\line\b0 - \b\fs24 Stargate Finance Hub\b0  is a blockchain-based financial platform committed to driving innovation and sustainable growth in decentralized finance (DeFi). At the core of our ecosystem is the \b STG Token\b0 , which supports staking, governance, and transactions. By operating its own \b cryptocurrency minting station\b0 , set up in Switzerland, the platform ensures \b security, profitability, and full control\b0  over supply and auditing. This independence enables \b greater efficiency, transparency, and sustainable growth\b0 , setting new standards in digital finance innovation.\par
+================================================================\par
+\b Services:\par
+\b0 Stargate Finance Hub offers a \b high-yield, sustainable investment program\b0  where investors earn \b 15% monthly (0.75% daily for five working days)\b0  and can gain up to \b 3\'d7 their initial capital in USDT\b0 . Participants also receive \b STG token bonuses\b0  based on personal sales volume. Withdrawals start from \b $30\b0 , ensuring flexibility.\line The \b affiliate program\b0  provides a \b 5% direct referral bonus\b0  for each new participant, along with \b weekly STG token rewards\b0  and a \b 1\super st\nosupersub  level generational referral system\b0 , promoting \b transparency, fairness, and consistent earning opportunities\b0  across the community. \par
+- Short FAQ collapsibles for common questions.\par
+
+\pard\sl276\slmult1 ===============================================================\fs22\par
+\par
+\b\fs32 Hubs:\b0\fs22\line\b\fs30 Personal Hub (USDT)\fs48\par
+\b0\fs22 The Personal Hub represents the total amount you have invested into the platform, including both your own deposits and any admin-issued grants. It forms the foundation of your earning structure. All ROI calculations, STG rank qualifications, and the 3\'d7 earning limit are based on this value. Every new approved deposit increases your Personal Hub, and ROI is generated from this amount at 1% daily on weekdays. Your Personal Hub never decreases and acts as the main engine of your income growth within the ecosystem.\par
+\fs24\par
+\par
+\b\fs30  Team Hub (USDT)\fs48\par
+\b0\fs22 The Team Hub tracks the total investment of your referral network across up to four generations. This hub is not withdrawable; instead, it serves as a transparent indicator of your team\f1\rquote\f0 s growth and determines your eligibility for STG ranking rewards. Only regular users appear immediately in your Team Hub, while leaders only show up after they unlock. Deposits from locked leaders do not count toward team growth. Once unlocked, the leader and all future deposits contribute normally.\fs24\par
+\par
+\b\fs30  ROI Hub (USDT)\fs48\par
+\b0\fs22 Your ROI Hub collects all daily earnings generated from your active Personal Hub at a rate of 1% per weekday, approximately 20% monthly. Funds stored here can be moved internally to your Hub Wallet at any time, as long as the balance remains positive. ROI immediately stops once your Total Earning Hub reaches 3\'d7 your Personal Hub, ensuring a responsible and sustainable return cycle. For leaders, ROI still accrues even while locked, but cannot be transferred until the account unlocks.\fs24\par
+\par
+\b\fs30  Referral Hub (USDT)\fs48\par
+\b0\fs22 The Referral Hub holds the 5% bonus you earn whenever a direct referral (first-level only) makes a deposit. Referral bonuses follow strict fairness rules: no one earns referral rewards on leader accounts, whether referring or being referred. Leaders only earn referral bonuses when they refer regular users, and those rewards stay locked until they unlock. Referral earnings can be transferred to your Hub Wallet for withdrawals. After reaching the 3\'d7 cap, referral bonuses still continue, but they no longer increase your Total Earning Hub.\fs24\par
+\par
+\b\fs30   Hub Wallet (USDT)\fs48\par
+\b0\fs22 The Hub Wallet is your main withdrawable balance. It collects internal transfers from both the ROI Hub and the Referral Hub. Withdrawals are processed from this wallet and require admin approval. The minimum withdrawal amount is $20, and the maximum is $1000. Rejected withdrawals are refunded back into this wallet. For leaders, internal transfers and withdrawals remain fully disabled until the leader unlock requirement is met.\par
+\par
+================================================================\fs24\par
+
+\pard\sa200\sl276\slmult1\fs22\par
+\b\fs32 Contact:\b0\fs22\line - Contact form (name, email, subject, message), email copy to support, and Discord details: StargateFinanceHub.\par
+========================================================================\par
+
+\pard\keep\keepn\sb200\sl276\slmult1\b 3.2 Authentication & Registration\fs32\par
+
+\pard\sa200\sl276\slmult1 Login:\line\b0\fs22 - Username/email + password.\line - Password requirements: \b at least 8 characters, uppercase, lowercase, number, special char.\b0\line - Forgot password link sends reset email.\line\line\b\par
+
+\pard\sa200\sl276\slmult1\tx6540\fs32 Registration:\tab\b0\fs22\line - Two options: standard form OR Google Sign-In (OAuth).\line - Registration form fields:\line   * Full name\line   * Username(unique)\line   * Email(unique)\line   * Country (searchable dropdown including ALL countries; show country initial + country name, NG NIGERIA; allow typeahead and flag icons)\line   * Contact number (country code + number)(unique)\line   * Sponsor code (optional)\line   * Password + Confirm password\line - Implement email verification.\line - Newly registered users show in Admin panel automatically.\line - Country dropdown must include every country (ISO list) and be searchable; highlight the selected country and support keyboard navigation.\par
+
+\pard\sb100\sa100\sl240\slmult1 -\fs24  Country dropdown must include full global list and show country code (E.164).\par
+Onboarding: After registration the user immediately appears in Admin user list.\par
+
+\pard\sa200\sl276\slmult1\tx6540\fs22\par
+
+\pard\keep\keepn\sb200\sl276\slmult1\b\fs28 3.3 Dashboard (User)\par
+DASHBOARD NAVBARS ARE BELOW:\fs27\par
+
+\pard{\pntext\f6\'B7\tab}{\*\pn\pnlvlblt\pnf6\pnindent360{\pntxtb\'B7}}\fi-360\li720\sb100\sa100\sl240\slmult1\tx720\fs24 Dashboard (overview, hubs, quick actions)\par
+{\pntext\f6\'B7\tab}Deposit page (USDT BEP20 deposit flow)\par
+{\pntext\f6\'B7\tab}Withdrawal page (USDT & STG withdrawal flow)\par
+{\pntext\f6\'B7\tab}Referral page (link + QR + downline summary)\par
+{\pntext\f6\'B7\tab}STG & Rank page (rank status + progress)\par
+{\pntext\f6\'B7\tab}Transaction history (deposit + withdrawal + transfers + ledger)\b0\par
+
+\pard\sa200\sl276\slmult1\fs22\par
+\b Dashboard overview columns:\b0\line - Welcome message "WELCOME  USERNAME".(username entered during registration and must be unique for one person.\line - Personal Hub (USDT): total deposits in batches and attracts ROI\line - Personal Referral Hub (USDT): direct referrals deposit amounts, for tracking purpose\line - Team Hub (USDT): up to 4 generations.(RANKING PURPOSE)\par
+-Total Earning hub: for tracking purpose atomatic get roi earning and referral eaning, not withdrawable.\line - ROI Hub (USDT): daily ROI accrual; transfer to Hub Wallet.\line - Referral Hub (USDT): referral bonuses; transfer to Hub Wallet (subject to leader rules).\line - Hub Wallet (USDT): withdrawable balance.\line - STG Walle(STG token): STG token balance and history. Withdrawable wallet\line - Rank & STG weekly amount.\line - Deposit and Withdrawal quick actions.\line - Transaction history and ledger links.\line - Referral link + QR code and counters (Total referrals, Active referrals).\line - Dynamic indicators for locked balances (e.g., "ROI locked until unlock").\par
+When account is active as approved by admin, let a button display active/inactive\par
+- ability to go back to home page on the user dashboard and on every section on the dashboard.\par
+\par
+\par
+}
+ 

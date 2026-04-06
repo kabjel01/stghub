@@ -1,0 +1,15 @@
+mongodb+srv://stargatefinancehub_db_user:<db_password>@stgfinancehub.n6hmviy.mongodb.net/?appName=stgfinancehub
+
+
+
+
+mongodb+srv://stargatefinancehub_db_user:Abake2014.@stgfinancehub.n6hmviy.mongodb.net/?appName=stgfinancehub
+
+
+install dependency
+
+npm install express mongoose cors dotenv bcrypt jsonwebtoken nodemailer
+npm install --save-dev nodemon
+
+
+

@@ -1,0 +1,432 @@
+Base on our discussion the back end of this project will be built with your help, note I am a novice and I want this work to be done, so give me a copy and paste codes to achieve a very professional backend.
+
+STARGATE FINANCE HUB — FINAL MASTER SPECIFICATION
+This document is the FINAL master specification for the Stargate Finance Hub platform. This combines the complete backend business logic, wallet behavior, leader/referral rules, ROI and STG logic, and a full frontend design and form specification (home, about, services, hubs, dashboard, admin panel, registration/login pages and forms). It includes UX details such as dynamic navigation, Google sign-in, searchable country dropdown, and integration instructions for the previously provided frontend design assets.
+
+All business logic is final and reflects the confirmed rules discussed with the product owner. This document is intended to be developer-ready and handed to the engineering and design teams for implementation.
+
+Project name: Stargate Finance Hub — Full Platform (Frontend + Backend + Admin), backend by manually bult and front end by Lum AI builder.
+Goal: Build a production-ready, globally accessible investment platform that feels fully automated to users. Implement UI/UX, backend workflows, scheduled jobs, admin panel, and live chat exactly as described.
+
+CORE BACK-END PRIORITIES: 
+
+- ROI: 0.75% daily at 00:45 UTC (Monday–Friday). No ROI on weekends. - ROI accrues per deposit batch; each batch capped at 3× its deposit.
+- Total Earning Hub tracks all lifetime ROI and referral credits (but excludes referral credits that occur after a user hits their 3× cap—those future referral credits are NOT added into Total Earning).
+- Leader rules: admin grants create leader accounts. Leader deposits and grant amounts earn ROI immediately but ROI and referral credits for leaders are locked until unlock.
+- Leader unlock triggers:
+  1) Leader's direct referral earnings reach 2× grant OR
+  2) Leader's Total Earning Hub reaches 3× Personal Hub (auto-unlock).
+- After unlock, locked ROI and referral credits become transferable; leaders appear in the team tree and their deposits count toward team hub.
+- Minimum deposit to restart ROI after 3× cap: $100.
+- Referral bonuses continue after cap but do not count towards Total Earning Hub; they are withdrawable (Option A).
+- STG token weekly rewards are paid every Monday at 09:00 UTC, based on Personal Hub + Team Hub snapshot. STG payments stop at 3× cap and resume after restart.
+
+
+ Team tree & generation rules
+•	Build team relationships on registration via sponsor code or link.
+•	Track up to 4 generations for Team Hub contribution.(TEAM hub is one one the criterial for ranks and the other is personal hub(deposit or grant by admin to users goes to personal hub and attract roi)
+•	Exclude locked leaders fund from team hub calculations until they unlock; when unlocked, insert leader fund at the correct generation and recompute caches.
+•	Team Hub is used for rank evaluation only (not withdrawable).
+•	Let all sponsor see there respective referrals in all the referral tree.
+•	Fix referral networking so every new user appears under their sponsor immediately after signup.
+•	Make sure referral codes link correctly in the database and the referral tree updates instantly.
+•	Users with special conditions should still show under their sponsor—only their rewards should be restricted, not their visibility.”
+
+
+FULL BUSINESS LOGIC(Detailed):
+The following sections restate the logic in detail.
+2.1 Deposits & Deposit Batches
+- Every deposit creates a deposit batch record with: amount, credited (ROI credited so far), status (active/dormant/completed), created at.
+- Personal Hub increases by deposit amount immediately this applies to admin grants. (Any fund deposit either by grants or by deposit should be credited on Personal hub.
+- For leaders who are locked, deposits and grants earn ROI immediately but these ROI amounts are locked (cannot be transferred) until unlock. Deposits by locked leaders do NOT contribute to Team Hub or appear in Team Tree until unlock.
+- Deposit activation workflow: user submits amount + TXID; admin verifies manually via the TXID submitted; admin approves deposit (optional based on risk settings); batch becomes active and ROI accrual starts after approve and activation.
+
+
+2.2 ROI Accrual & Cap Enforcement
+
+- Daily ROI run occurs on weekdays only. For each active deposit batch, daily accrual = batch.amount * 0.0075.
+- Before crediting any accrual, system checks Total Earning Hub vs global cap (3× Personal Hub). If global cap reached, stop all ROI immediately.
+- If a batch's own remaining cap is smaller than daily accrual, credit only up to remaining cap for that batch, update batch. credited, and mark batch as completed when credited >= 3× batch.amount.
+- Total Earning Hub is incremented whenever ROI or referral credits are credited and eligible to be counted (see referral rules for exceptions).
+2.3 Referral Logic:
+
+- Referral commissions are 5% of the deposited amount of the referred normal user (credited on referred user's deposit events as configured).
+- Core rule: referral commission eligibility depends ONLY on the type of the REFERRED account.
+  * If referred is a NORMAL USER → pay 5% to sponsor.
+  * If referred is a LEADER (admin grant) → NO referral commission is paid (ever).
+- Leader-specific rules:
+  * Leaders CAN earn referral commissions, but only when they refer NORMAL USERS.
+  * All referral commissions earned by leaders are LOCKED until leader unlocks. After unlock, new referral commissions behave like normal user commissions (and are countable into Total Earning Hub if below cap).
+- Referral commissions that occur AFTER a user has reached their 3× cap are still paid to the user's referral hub and withdrawable, but they are NOT added into Total Earning Hub (thus do not affect cap or unlocking).
+2.4 Leader Unlock Rules
+- Unlock occurs when either:
+  1) Leader's direct referral earnings (from normal users) >= 2 × grant_amount OR
+  2) Leader's Total Earning Hub >= 3 × Personal Hub (auto-unlock).
+- On unlock:
+  * All locked ROI and locked referral balances become transferable and move to their respective active wallets.
+  * Leader appears in Team Tree and their deposits/grant are never added added to Team Hub calculations.grant only attract roi but not in rank or refferal, grant by admin does not attract refferal bonus and does not add to team hub as well.
+  * Leader's account becomes withdraw-enabled and functions like a normal user for future operations.
+2.5 Total Earning Hub Rules
+- Total Earning Hub is an append-only counter per user used to enforce the 3× cap.
+- It includes ROI and referral credits that are eligible (i.e., not excluded by the 'after-cap' exclusion rule).
+- Referral credits that occur AFTER the cap are NOT added to Total Earning Hub, but they are still paid to referral hub and withdrawable as Option A.
+2.6 STG Token & Ranks
+- STG credited weekly on Monday 09:00 UTC.
+- Rank determined by Personal Hub (PH) (sum of deposits, including grant) and Team Hub (TH)snapshot.
+- STG stops when Total Earning Hub >= 3× Personal Hub; STG resumes per normal after user deposits >= $100 to restart operations.
+
+
+
+
+Rank list:
+ STG ranks & weekly rewards (exact, include Cultivator)
+Ranks are achieved when user’s Personal hub and Team hub are achieved.
+Ranks (ascending):
+•	Cultivator — default for new users; no STG until Personal Hub activated (0 STG)
+•	Node Farmer — PH ≥ $300 & TH ≥ $2,000 → 10 STG weekly
+•	Yield Farmer — PH ≥ $650 & TH ≥ $15,000 → 150 STG weekly
+•	Vanguard Farmer — PH ≥ $1,800 & TH ≥ $50,000 → 250 STG weekly
+•	Pro Vanguard — PH ≥ $3,000 & TH ≥ $100,000 → 360 STG weekly
+•	Governance — PH ≥ $5,500 & TH ≥ $150,000 → 720 STG weekly
+•	Celestial — PH ≥ $7,000 & TH ≥ $400,000 → 1,425 STG weekly
+•	Genesis — PH ≥ $18,000 & TH ≥ $1,000,000 → 2,500 STG weekly
+•	Legendary — PH ≥ $30,000 & TH ≥ $2,500,000 → 4,000 STG weekly
+
+
+
+
+
+
+
+Frontend: Pages, Flow & UX Requirements
+
+This section describes the frontend pages and component-level UX behavior. 
+
+Public pages (Home page): Home page will have the following 5 or 6 pages with registration page. Content will be added later 
+•	Home (hero with Stargate static video; CTA “JOIN THE ECOSYSTEM — JOIN HUB”)
+•	About us
+•	Services (investment details, ROI model, referral program, STG ranks)
+•	Hubs (five hub cards with explanations)
+•	Contact (contact form, Discord: StargateFinanceHub, support email)
+•	Login / Register (form)
+
+
+ Public Pages
+Home:
+- Full-screen hero with Stargate static video background and overlay caption "JOIN THE ECOSYSTEM — JOIN HUB".
+- CTA buttons: "JOIN HUB" (goes to Register form), "Learn More" (scroll to Services).
+- Footer: links to About, Services, Hubs, Contact, Login, Contact, live chat.
+The following pages must be created on the public pages:
+
+About us:
+Services:
+Hubs: The following will be in arrange in column on the hub page with some explanation which will be insert after the page has been created.
+
+Personal Hub (USDT)
+Team Hub (USDT)
+ROI Hub (USDT)
+Referral Hub (USDT)
+Hub Wallet (USDT)
+
+
+Contact:
+- Contact form (name, email, subject, message), email copy to support, and Discord details: StargateFinanceHub.
+
+
+3.2 Authentication & Registration
+
+User should be redirect to login page after successful registration by the users to login to their dashboard.
+
+Login:
+- Username/email + password.
+- Password requirements: at least 8 characters, uppercase, lowercase, number, special char.
+- Forgot password link sends reset email.
+
+New user should be able to appear in user management. 
+
+
+Registration:	
+ standard form .
+- Registration form fields:
+  * Full name
+  * Username(unique)
+  * Email(unique)
+  * Country (searchable dropdown including ALL countries; show country initial + country name, NG NIGERIA; allow typeahead and flag icons and also searchable)
+  * Contact number (country code + number)(unique)
+  * Sponsor code (optional)
+  * Password and  Confirm password
+- Implement email verification.
+- Newly registered users show in user management in Admin panel automatically.(able to write new register in the user management and place under the network tree under the sponsor networker)
+- Country dropdown must include every country (ISO list) and be searchable; highlight the selected country and support keyboard navigation.
+- Country dropdown must include full global list and show country code (E.164).
+
+3.3 Dashboard (User)
+Authenticated user pages
+•	Dashboard (overview, hubs, quick actions)
+•	Deposit page (USDT BEP20 deposit flow)
+•	Withdrawal page (USDT & STG withdrawal flow)
+•	Referral page (link + QR + downline summary)
+•	STG & Rank page (rank status + progress)
+•	Transaction history (deposit + withdrawal + transfers + ledger)
+
+Dashboard overview columns: Arrange all hubs in column with different color background that match one another.
+
+- Welcome message "WELCOME <USERNAME>". (Top left)
+Note make ROI and Referral hub a transferable wallet to HUB wallet for withdrawal.
+
+- Personal Hub (USDT): total deposits.
+- Personal Referral Hub (USDT): direct referrals deposit amounts.
+- Team Hub (USDT): up to 4 generations.
+- ROI Hub (USDT): daily ROI accrual; transfer to Hub Wallet. (Transferable wallet to hub wallet)
+- Referral Hub (USDT): referral bonuses; transfer to Hub Wallet (subject to leader rules). (Transferable wallet to hub wallet)
+- Hub Wallet (USDT): withdrawable balance.
+- STG Hub: STG token balance and history. Withdrawable wallet
+- Total earning hub(for global cap, once funds from roi hub and referral hub bonus hub = 3*amount in personal hub, i.e total earning = 3*amount deposit(personal hub).
+- Rank & STG weekly amount.
+- Deposit and Withdrawal quick actions.
+- Transaction history and ledger links.
+- Referral link + QR code and counters (Total referrals, Active referrals).
+- Dynamic indicators for locked balances (e.g., "ROI locked until unlock").
+When account is active as approved by admin, let a button display active/inactive
+- ability to go back to home page on the user dashboard and on every section on the dashboard.
+
+
+
+## 3.4 Deposit & Withdrawal System Documentation
+
+**Core Principle**
+All deposits and withdrawals must appear **fully automated** to users. Any backend or admin action (manual checks, approvals, confirmations) must be **completely hidden**. Users must experience the system as system-driven, not human-driven.
+
+---
+
+## A. Deposit System (USDT Only – BEP20)
+
+### A1. Deposit Page Configuration
+
+* **Token:** USDT (fixed)
+* **Network:** BEP20 (Binance Smart Chain) – fixed, not editable
+* **Header Text:** Deposit USDT (BEP20)
+
+**Buttons (exact text):**
+
+* Submit Deposit
+* Copy Address
+* Show QR
+
+---
+
+### A2. Deposit User Flow
+
+1. User copies the **deposit address** from the Deposit page.
+2. User sends USDT (BEP20) from an **external wallet or exchange**.
+3. After sending funds, the user:
+
+   * Copies the **Transaction Hash (TXID)** from the exchange/wallet
+   * Pastes the TXID into the **TXID input field** on the platform
+   * Enters the **deposit amount**
+4. User clicks **Submit Deposit**.
+
+---
+
+### A3. System Response (User-Facing)
+
+Immediately after submission, the system must display:
+
+* “Deposit Submitted Successfully.”
+* “Processing…”
+
+The deposit must instantly appear in the user’s deposit history with status **Processing**, regardless of backend validation state.
+
+---
+
+### A4. Deposit Status States (User-Visible Only)
+
+| Status                          | Meaning (System-Driven)                           |
+| ------------------------------- | ------------------------------------------------- |
+| Processing                      | Deposit submitted and being handled by the system |
+| Credited                        | Deposit validated and funds added to Personal Hub |
+| Failed — Check Transaction Hash | Deposit failed validation                         |
+
+---
+
+### A5. Restricted Terminology (Must Never Appear)
+
+Users must never see:
+
+* Pending
+* Approved
+* Rejected
+* Admin reviewing your deposit
+* Any wording implying human or manual handling
+
+---
+
+### A6. Deposit History Table (User View)
+
+**Columns:**
+
+* Date
+* Amount
+* TXID
+* Status (Processing / Credited / Failed)
+
+---
+
+### A7. Deposit Notifications
+
+All notifications must appear automated:
+
+* “Deposit received and is being processed.”
+* “Deposit credited — funds added to your Personal Hub.”
+* “Deposit failed — please verify your transaction hash.”
+
+---
+
+## B. Withdrawal System
+
+### B1. Withdrawal Eligibility
+
+* User can initiate withdrawal once **minimum balance of $30** is reached in the Personal Hub.
+
+---
+
+### B2. Token Selection
+
+**Label:** Token
+**Options:**
+
+* USDT (default)
+* STG
+
+Changing the token resets the network selector.
+
+---
+
+### B3. Network Selection
+
+**Label:** Network
+
+* If **USDT** is selected → BEP20 only
+* If **STG** is selected → BEP20, Arbitrum
+
+---
+
+### B4. Withdrawal Validation Rules
+
+* **Minimum withdrawal:** $30
+* **Maximum withdrawal:** $1000
+
+**Validation Error Messages:**
+
+* “Amount below minimum withdrawal of $30.”
+* “Amount exceeds maximum withdrawal limit of $1000.”
+* “Not enough funds in Hub Wallet.”
+* “Invalid wallet address format for the chosen network.”
+
+---
+
+### B5. Withdrawal Confirmation (Optional Safety Feature)
+
+Triggered when:
+
+* Withdrawal amount ≥ $500, or
+* User has enabled safety mode
+
+**Modal Content**
+
+* **Title:** Confirm Withdrawal
+* **Body:**
+  “You are about to withdraw [AMOUNT] [TOKEN] on [NETWORK] to address [ADDRESS]. Confirm to proceed.”
+
+**Buttons:**
+
+* Confirm Withdrawal
+* Go Back
+
+---
+
+### B6. Withdrawal Processing (User Perspective)
+
+1. User initiates and confirms withdrawal.
+2. Withdrawal immediately appears in history as **Processing**.
+3. System automatically updates status to:
+
+   * **Completed** (funds paid), or
+   * **Failed** (validation or system issue)
+
+No admin approval, review, or payout language must ever be shown.
+
+---
+
+## C. Transaction History Tables
+
+### C1. Deposit History
+
+**Columns:**
+
+* Date
+* Amount
+* TXID
+* Status
+
+**Statuses:** Processing / Credited / Failed
+
+---
+
+### C2. Withdrawal History
+
+**Columns:**
+
+* Date
+* Token
+* Network
+* Amount
+* Address
+* Status
+
+**Statuses:** Processing / Completed / Failed
+
+---
+
+## Final Rule Enforcement
+
+At all times:
+
+* The system must appear **fully automated**
+* Admin or manual handling must be **completely invisible**
+* Language, states, and notifications must reinforce **system autonomy**
+
+
+
+Admin Panel
+Admin Dashboard:
+- User Management: search, filter, view balances, leader tag (admin-only), activate/deactivate.
+- Transaction approvals: deposit queue, withdrawal queue, TXID validator panel.
+- Grant funds: issue grant to users and mark user as leader (admin action). grant credited inside personal hub and attracts ROI like normal deposit from users.
+- Leader management: view lock state, referral progress, unlock history.
+- STG management: run weekly credits, view rank snapshots, adjust policies.
+- Audit logs: full ledger and admin action logs.
+- Live chat panel connecting admin to user.
+- Analytics: user growth, total deposits, outstanding caps, daily ROI totals.
+3.5 UI Behavior & Design Notes
+- Navigation: global header with dynamic nav (Home, About, Services, Hubs, Contact, Login/Dashboard). The nav should reflect active page and be keyboard accessible.
+- Use the previously provided frontend design as a base: import color palette, fonts, and components. Add responsive behavior for mobile and tablet.
+- Registration options: local form and Google OAuth button with visible provider icons.
+- Country dropdown: show flag + country code + name, searchable, supports mobile selection as native picker fallback.
+- Forms: inline validation, friendly error messages, show password strength meter.
+- Wallet pages: show clear transfer flows with confirmations, ledger IDs, and admin pending states.
+4. Data & Security Requirements
+- Use secure storage for secrets, use HTTPS, enforce RBAC and 2FA for admin.
+- Audit logs for each ledger entry and admin action.
+- Use decimal fixed-precision types for currency.
+- Validate all TXIDs via blockchain node or trusted API.
+- Implement KYC/AML flows for withdrawals above configurable thresholds.
+5. Developer Handoff Notes
+- Provide API endpoints for all actions: registration, deposit, transfer, withdraw, referral, leader unlock, admin actions, STG cron.
+- Include unit and integration tests for ROI accrual, cap enforcement, leader unlock, referral rules.
+- Provide database migration scripts and seed data for testing (no mock data in production).
+- Provide frontend components (React) following design tokens exactly for consistent UI.  
+
+
+
+

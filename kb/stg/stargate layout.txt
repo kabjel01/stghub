@@ -1,0 +1,244 @@
+You are building a PRODUCTION-READY React frontend (Vite + React Router v6) 
+for an investment platform called “Stargate Finance Hub”.
+
+TECH STACK:
+- React (Vite)
+- React Router DOM v6
+- Axios
+- Context API (AuthProvider)
+- CSS Modules or global CSS (NO Tailwind)
+- No extra UI frameworks unless necessary
+- One BrowserRouter only (root level)
+
+DO NOT:
+- Nest Routers
+- Hardcode API responses
+- Invent backend logic
+- Mix public and dashboard navigation
+
+========================
+PROJECT STRUCTURE
+========================
+
+src/
+ ├─ api/
+ │   └─ api.js
+ ├─ context/
+ │   └─ AuthProvider.jsx
+ ├─ components/
+ │   ├─ PublicNavbar.jsx
+ │   ├─ DashboardNavbar.jsx
+ │   └─ ProtectedRoute.jsx
+ ├─ pages/
+ │   ├─ public/
+ │   │   ├─ Home.jsx
+ │   │   ├─ About.jsx
+ │   │   ├─ Services.jsx
+ │   │   ├─ Hubs.jsx
+ │   │   └─ Contact.jsx
+ │   ├─ auth/
+ │   │   ├─ Login.jsx
+ │   │   └─ Register.jsx
+ │   └─ dashboard/
+ │       ├─ Dashboard.jsx
+ │       ├─ Deposit.jsx
+ │       ├─ Withdraw.jsx
+ │       ├─ Rank.jsx
+ │       └─ Wallet.jsx
+ ├─ App.jsx
+ └─ main.jsx
+
+========================
+PUBLIC PAGES
+========================
+create all these PUBLICNAV on the home page, must not show in the dashboard NAV because dasboard nav has its own pages.
+
+Home:
+- Full screen hero
+- CTA “JOIN THE ECOSYSTEM — JOIN HUB”
+- Buttons:
+  - JOIN HUB → /register
+  - Learn More → /services
+
+About Us:
+- Stargate Finance Hub is a blockchain-based financial platform committed to driving innovation and sustainable growth in decentralized finance (DeFi). At the core of our ecosystem is the STG Token, which supports staking, governance, and transactions. By operating its own cryptocurrency minting station, set up in Switzerland, the platform ensures security, profitability, and full control over supply and auditing. This independence enables greater efficiency, transparency, and sustainable growth, setting new standards in digital finance innovation.
+
+Services:
+Stargate Finance Hub offers a high-yield, sustainable investment program where investors earn 15% monthly (0.75% daily for five working days) and can gain up to 3× their initial capital in USDT. Participants also receive STG token bonuses based on personal sales volume. Withdrawals start from $30, ensuring flexibility.
+The affiliate program provides a 5% direct referral bonus for each new participant, along with weekly STG token rewards and a 1st level generational referral system, promoting transparency, fairness, and consistent earning opportunities across the community. 
+- Short FAQ collapsibles for common questions.
+
+Hubs:
+Personal Hub (USDT)
+The Personal Hub represents the total amount you have invested into the platform, including both your own deposits and any admin-issued grants. It forms the foundation of your earning structure. All ROI calculations, STG rank qualifications, and the 3× earning limit are based on this value. Every new approved deposit increases your Personal Hub, and ROI is generated from this amount at 0.75% daily on weekdays. Your Personal Hub never decreases and acts as the main engine of your income growth within the ecosystem.
+
+
+ Team Hub (USDT)
+The Team Hub tracks the total investment of your referral network across up to four generations. This hub is not withdrawable; instead, it serves as a transparent indicator of your team’s growth and determines your eligibility for STG ranking rewards. Only regular users appear immediately in your Team Hub, while leaders only show up after they unlock. Deposits from locked leaders do not count toward team growth. Once unlocked, the leader and all future deposits contribute normally.
+
+ ROI Hub (USDT)
+Your ROI Hub collects all daily earnings generated from your active Personal Hub at a rate of 0.75% per weekday, approximately 15% monthly. Funds stored here can be moved internally to your Hub Wallet at any time, as long as the balance remains positive. ROI immediately stops once your Total Earning Hub reaches 3× your Personal Hub, ensuring a responsible and sustainable return cycle. For leaders, ROI still accrues even while locked, but cannot be transferred until the account unlocks.
+
+ Referral Hub (USDT)
+The Referral Hub holds the 5% bonus you earn whenever a direct referral (first-level only) makes a deposit. Referral bonuses follow strict fairness rules: no one earns referral rewards on leader accounts, whether referring or being referred. Leaders only earn referral bonuses when they refer regular users, and those rewards stay locked until they unlock. Referral earnings can be transferred to your Hub Wallet for withdrawals. After reaching the 3× cap, referral bonuses still continue, but they no longer increase your Total Earning Hub.
+
+  Hub Wallet (USDT)
+The Hub Wallet is your main withdrawable balance. It collects internal transfers from both the ROI Hub and the Referral Hub. Withdrawals are processed from this wallet and require admin approval. The minimum withdrawal amount is $30, and the maximum is $1000. Rejected withdrawals are refunded back into this wallet. For leaders, internal transfers and withdrawals remain fully disabled until the leader unlock requirement is met
+
+STG: 
+
+- STG credited weekly on Monday 09:00 UTC.
+- Rank determined by Personal Hub(PH) (sum of deposits, including grant) and Team Hub (TH)snapshot.
+
+
+ STG ranks & weekly rewards (exact, include Cultivator)
+Ranks (ascending):
+Cultivator — default for new users; no STG until Personal Hub activated (0 STG)
+Node Farmer — PH ≥ $300 & TH ≥ $2,000 → 10 STG weekly
+Yield Farmer — PH ≥ $650 & TH ≥ $15,000 → 150 STG weekly
+Vanguard Farmer — PH ≥ $1,800 & TH ≥ $50,000 → 250 STG weekly
+Pro Vanguard — PH ≥ $3,000 & TH ≥ $100,000 → 360 STG weekly
+Governance — PH ≥ $5,500 & TH ≥ $150,000 → 720 STG weekly
+Celestial — PH ≥ $7,000 & TH ≥ $400,000 → 1,425 STG weekly
+Genesis — PH ≥ $15,000 & TH ≥ $1,000,000 → 2,500 STG weekly
+
+
+Contact:
+- Contact form (name, email, subject, message)
+- Discord: StargateFinanceHub
+- Support email
+
+==============================================================================================================================
+
+========================
+AUTHENTICATION
+========================
+
+Registration:
+Fields:
+- Full name
+- Username (unique)
+- Email (unique)
+- Country (searchable dropdown, ALL countries, ISO list)
+- Phone number (country code + number)
+- Sponsor code (optional, from ?ref=)
+- Password
+- Confirm password
+
+Rules:
+- Password min 6 chars
+- Must include uppercase, lowercase, number, special char
+- Show validation messages
+
+Login:
+- Username OR email + password
+- Forgot password link (UI only)
+
+After successful registration → redirect to /login  
+After successful login → redirect to /dashboard  
+
+========================
+AUTH CONTEXT
+========================
+
+Create AuthProvider:
+- login()
+- register()
+- logout()
+- token + user stored in localStorage
+- loading state
+
+========================
+ROUTING RULES
+========================
+
+- PublicNavbar visible ONLY on public pages
+- DashboardNavbar visible ONLY after login
+- Logo always links to "/"
+- Protect dashboard routes using ProtectedRoute
+- Never render DashboardNavbar on public pages
+
+========================
+API INTEGRATION
+========================
+
+Assume backend already exists.
+Use Axios and connect to the following endpoints exactly.
+
+DO NOT mock responses.
+DO NOT change endpoint names.
+
+========================
+STABILITY RULES
+========================
+
+- No setState loops in useEffect
+- No duplicate imports
+- No nested Router
+- Clean separation of public/auth/dashboard layouts
+
+
+
+
+
+
+3. Frontend: Pages, Flow & UX Requirements
+This section describes the frontend pages and component-level UX behavior. Use the previously provided frontend design assets and integrate them into the final UI. Navigation must be dynamic across the site (SPA-style behavior supported).
+Public pages (Home page)
+Home (hero with Stargate static video; CTA “JOIN THE ECOSYSTEM — JOIN HUB”)
+About us
+Services (investment details, ROI model, referral program, STG ranks)
+Hubs (five hub cards with explanations)
+Contact (contact form, Discord: StargateFinanceHub, support email)
+Login / Register (form + Google sign-in option)
+
+
+3.1 Public Pages
+Home:
+- Full-screen hero with Stargate static video background and overlay caption "JOIN THE ECOSYSTEM — GET STARTED".
+- CTA buttons: "JOIN HUB" (goes to Register), "Learn More" (scroll to Services).
+- Quick summary tiles: Personal Hub, ROI, Referral Program, STG Ranks.
+- Footer: links to About, Services, Hubs, Contact, Login, Contact.
+
+
+
+
+
+Contact:
+- Contact form (name, email, subject, message), email copy to support, and Discord details: StargateFinanceHub.
+
+
+Appendix: exact strings for UI (copy/paste)
+Use these exact strings in the UI for deposit/withdraw flows, toast messages, errors and modals (do not substitute):
+Deposit
+Page title: Deposit USDT (BEP20)
+Top banner: Send only USDT via BEP20. Sending other tokens or networks may result in loss.
+Submit button: Submit Deposit
+On submit toast: Deposit submitted — Processing.
+Success toast: Deposit credited — Personal Hub updated.
+Fail toast: Failed — Check your transaction hash.
+Withdraw
+Page title: Withdraw Funds
+Token label: Token
+Network label: Network
+Submit button: Request Withdrawal
+Confirm modal confirm button: Confirm Withdrawal
+On submit toast: Withdrawal request received — Processing.
+Success toast: Completed — Withdrawal has been processed.
+Fail toast: Failed — Funds returned to your Hub Wallet.
+Weekly STG payout schedule:
+Run every Monday at 09:00 UTC.
+Evaluate rank using snapshot of Personal Hub and Team Hub at snapshot time.
+Pay STG once for that week based on rank. If a user ranks up mid-week they receive the new rank reward at next Monday only.
+STG credits stop when Total Earning Hub ≥ 3× Personal Hub.
+
+ Team tree & generation rules
+Build team relationships on registration via sponsor code or link.
+Track up to 4 generations for Team Hub contribution.
+Exclude locked leaders from team calculations until they unlock; when unlocked, insert leader at the correct generation and recompute caches.
+Team Hub is used for rank evaluation only (not withdrawable).
+
+
+
+
+Deliver fully wired, working frontend.

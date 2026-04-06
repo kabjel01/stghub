@@ -1,0 +1,20 @@
+	leaders rule
+
+	C — Referral commission rules (on a user deposit)
+
+When a normal user (not a leader grant) deposits:
+
+If the referred user (the one who made the deposit) is a normal user, pay 5% to their sponsor (if sponsor exists and sponsor is not a leader grant? You said leader can earn referral commissions when they refer NORMAL USERS; those commissions are locked until unlock.)
+
+If the referred user is a leader (i.e., deposit source admin_grant / user.isLeader true and source was admin_grant), do NOT pay referral commission and appear on team hub.
+
+
+Grant funds earn ROI (you requested ROI on grant),
+
+Grant funds never generate referral commission,(even after unlock)
+
+Grant funds NEVER count toward TeamHub or ranking (even after unlock),
+
+Referral commissions from deposits for normal users are handled correctly, and referral credits paid to leaders in referral hub are locked(not allowed for transfer) for tranfer to Hub wallet until unlock.
+
+Grant = ROI only, no referral, no team hub, no unlock contribution — permanently excluded from all network calculations.
